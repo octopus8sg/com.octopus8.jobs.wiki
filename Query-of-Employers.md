@@ -33,7 +33,7 @@ db.organisation.aggregate([
     rawemail: {
                  $cond: [ { $regexMatch: {
                  input: "$email",
-                 regex: /^[^\s@]+@[^\s@]+\.[^\s@]+$/i}
+                 regex: /^[^\s@]+@[^\s@]+\.[^\s@]+[^\s\.]$/i}
                   }, "$email", "" ]
                },
     phone:1,
