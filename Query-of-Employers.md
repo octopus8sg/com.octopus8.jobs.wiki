@@ -10,10 +10,12 @@ db.organisation.aggregate([
     {$project: {
     organisationCode: 1,
     organisationName: 1,
+    industry: 1,
     email: "$organisationEmailId",
     phone: "$organisationPhoneNo",
     orgType: "$type",
     address: 1,
+    metadata: 1,
     rawwebsite: {
                  $cond: [ { $regexMatch: {
                  input: "$organisationUrl",
@@ -27,6 +29,7 @@ db.organisation.aggregate([
     {$project: {
     organisationCode: 1,
     organisationName: 1,
+    metadata: 1,
     rawemail: {
                  $cond: [ { $regexMatch: {
                  input: "$email",
@@ -35,6 +38,7 @@ db.organisation.aggregate([
                },
     phone:1,
     orgType: 1,
+    industry: 1,
     address: 1,
     website: {
                  $cond: [ { $regexMatch: {
@@ -56,9 +60,15 @@ db.organisation.aggregate([
     phone:1,
     orgType:1,
     website:1,
+    industry: 1,
+    metadata: 1,
     city: "$address.city",
+    state: "",
+//there is no such province/state like SG in CiviCRM
+    country: "$address.country",
     addresline1: "$address.line1",
-    addresline2: "$address.line2"
+    addresline2: "$address.line2",
+    pincode: "$address.pincode",
     }
     },
 //stage 6
@@ -70,9 +80,20 @@ db.organisation.aggregate([
     PHONE:"$phone",
     TYPE: "$orgType",
     WEBSITE: "$website",
+    INDUSTRY: "$industry",
     ADDRESS_LINE_1: "$addresline1",
     ADDRESS_LINE_2: "$addresline2",
-    CITY: "$city"
+    CITY: "$city",
+    STATE: "$state",
+    COUNTRY: "$country",
+    POSTAL_CODE: "$pincode",
+    "Employer Industry": "$metadata.Employer Industry",
+    "ESS" : "$metadata.ESS",
+    "ESS Secondary" : "$metadata.ESS Secondary",
+    "SGE liaison person in charge" : "$metadata.SGE liaison person in charge",
+    "Is the place accessible?" : "$metadata.Is the place accessible?",
+    "Is the building wheelchair friendly and accessible?" : "$metadata.Is the building wheelchair friendly and accessible?",
+    "Does the building have handicap toilets?" : "$metadata.Does the building have handicap toilets?"
     }
     },
     ])
