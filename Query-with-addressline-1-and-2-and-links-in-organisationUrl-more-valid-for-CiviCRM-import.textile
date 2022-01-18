@@ -1,0 +1,22 @@
+db.organisation.aggregate([
+//stage 1
+    {$match:
+        {"instituteId": "5dabb38e96725b002bfffb57"}
+    },
+    {$project: {address: 1, rowwebsite: {
+                 $cond: [ { $regexMatch: {
+                 input: "$organisationUrl",
+                 regex: /(http|ftp|https):\/\/[\w-]+(\.[\w-]+)+([\w.,@?^=%&amp;:\/~+#-]*[\w@?^=%&amp;\/~+#-])?/}
+                  }, "$organisationUrl", { $concat: [ "https://", "$organisationUrl"] } ]
+               }}},
+    {$project: {address: 1, website: {
+                 $cond: [ { $regexMatch: {
+                 input: "$rowwebsite",
+                 regex: /(http|ftp|https):\/\/[\w-]+(\.[\w-]+)+([\w.,@?^=%&amp;:\/~+#-]*[\w@?^=%&amp;\/~+#-])?/}
+                  }, "$rowwebsite", "" ]
+               }}},
+    {$unwind: {path: "$address", preserveNullAndEmptyArrays: true}},
+    {$project: {addresline1: "$address.line1",
+    city: "$address.city",
+    addresline2: "$address.line2", website: 1}},
+    ])
