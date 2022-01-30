@@ -79,6 +79,8 @@ db.organisation.aggregate([
 //stage 6
 //all fields to their place
     {$project: {
+//    "_id": 0,
+    "external_id": {$toString: "$_id"},
     CODE:{$trim: {input: "$organisationCode"}},
     NAME:{$trim: {input: "$organisationName"}},
     EMAIL:{$trim: {input: "$rawemail"}},
@@ -101,5 +103,6 @@ db.organisation.aggregate([
     "Does the building have handicap toilets?" : {$trim: {input: "$metadata.Does the building have handicap toilets?"}}
     }
     },
+//    {$out: "employers"}
     ])
 ```
