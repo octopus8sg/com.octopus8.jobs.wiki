@@ -126,6 +126,6 @@ db.member.aggregate([
     "Additional Information" : {$trim: {input: "$metadata.Additional Information "}},
     }
     },
-//    {$limit: 200}
+//    {$out: "employees"}
     ])
 ```
