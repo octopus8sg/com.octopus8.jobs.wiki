@@ -3,12 +3,15 @@ db.opportunities.aggregate([
 //1 stage select
     {$match:
         {"postedFor": "5dabb38e96725b002bfffb57",
-        "type":"JOBS"}
+        "type":"JOBS",
+//        "functions":/,/,
+        }
     },
+//to use this lookup first extract employers using import employers query with $out step uncommented
     {$lookup: {
                 from: "employers",
                 localField: "postedBy",
-                foreignField: "id",
+                foreignField: "external_id",
                 as: "employer_from"
             }
             },
@@ -36,7 +39,7 @@ db.opportunities.aggregate([
         "Educational Qualifications  WPLN": "$metadata.Educational Qualifications  WPLN",
         "Salary Details": "$metadata.Salary Details",
         "ESS":"$metadata.ESS",
-        "Job Expired Date":"$metadata.Job Expired Date",
+        "JED":"$metadata.Job Expired Date",
         "Type of Employment":"$metadata.Type of Employment",
         "Employment": "$metadata.Employment",
         "Contract Duration": "$metadata.Contract Duration ",
@@ -73,17 +76,22 @@ db.opportunities.aggregate([
             replacement: "," } } } },
         "type": 1,
         "skills": {$trim: {input: { $replaceAll:
+            { input: { $replaceAll:
             { input: "$skills",
             find: " ,",
-            replacement: "," } } } }, //lookup array
+            replacement: "," } },
+            find: ",",
+            replacement: "|" } } } }, //lookup array
         "vacancies": 1,
         "currency": 1,
         "amount": 1,
-        "role": {$trim: {input:
-        { $replaceAll:
+        "role": {$trim: {input: { $replaceAll:
+        { input: { $replaceAll:
         { input: "$role",
         find: " ,",
-        replacement: "," } } } }, //lookup array ROLE
+        replacement: "," } },
+            find: ",",
+            replacement: "|" } } } }, //lookup array ROLE
         "posted_on": 1,
         "Educational Qualifications  WPLN": 1,
         "Salary Details": 1,
@@ -91,7 +99,10 @@ db.opportunities.aggregate([
         "Type of Employment":1,
         "Employment": 1,
         "Contract Duration": 1,
-        "Job Expired Date":1,
+        day: { $substr: [ "$JED", 0, 2 ] },
+        month: { $substr: [ "$JED", 3, 2 ] },
+        year: { $substr: [ "$JED", 6, 4 ] },
+//        "Job Expired Date":1,
         "Address of Workplace if different from above": 1,
         "Work on Weekend and Public Holiday": 1,
         "Type of Work Week": 1,
@@ -107,6 +118,8 @@ db.opportunities.aggregate([
     //3 stage rename
     {$project: {
 //    "employer_from": 1,
+        "external_id": {$toString:"$_id"},
+        "_id":0,
         "CODE": "$code",
 //        "EMPLOYER": "$employer", //employer
         "TITLE": "$title",
@@ -126,7 +139,14 @@ db.opportunities.aggregate([
         "ESS":1,
         "Type of Employment":1,
         "Employment": 1,
-        "Job Expired Date":1,
+        "Job Expired Date":{ $replaceAll:
+            { input: {$concat: [ "$year", "-", "$month", "-","$day" ]},
+            find: "--",
+            replacement: "" } },
+        "Expired Date":{ $replaceAll:
+            { input: {$concat: [ "$year", "-", "$month", "-","$day" ]},
+            find: "--",
+            replacement: "" } },
         "Contract Duration": 1,
         "Address of Workplace if different from above": 1,
         "Work on Weekend and Public Holiday": 1,
